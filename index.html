@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Viagens</title>
+<meta name="description" content="Programas das viagens da família, disponíveis sem rede.">
+<meta name="theme-color" content="#16596b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viagens">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1b2e45,#e8eef0);--mute:light-dark(#5b6b74,#9fb0b6);--bg:light-dark(#f6f4ee,#141d1d);--card:light-dark(#fff,#1d2a2a);--line:light-dark(#dfe4e4,#2c3a3a);--acc:#16596b;--warn:#b3541e}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top) + 24px) 20px 20px}
+h1{margin:0;font:700 32px 'Barlow Condensed',sans-serif}header p{margin:4px 0 0;opacity:.88}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:12px}
+h2{margin:8px 0 0;font:600 20px 'Barlow Condensed',sans-serif}
+.trip{display:block;background:var(--card);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;box-shadow:0 1px 3px #0002;border-left:5px solid var(--acc)}
+.trip b{display:block;font:600 22px 'Barlow Condensed',sans-serif}.trip small{color:var(--mute)}
+.box{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #0002}
+.box p{margin:0 0 8px}.box p:last-child{margin:0}.mute{color:var(--mute);font-size:14px}
+form{display:flex;flex-wrap:wrap;gap:8px}input{flex:1 1 200px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.err{color:var(--warn)}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Viagens</h1><p id="tag">Os programas das viagens, mesmo sem rede.</p></header>
+<main>
+  <section id="signin" class="box" hidden>
+    <p><b>Entrar</b></p>
+    <form id="f-email"><input id="email" type="email" autocomplete="email" placeholder="email" required><button>Enviar email</button></form>
+    <form id="f-code" hidden><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="link do email (ou código)" required><button>Entrar</button></form>
+    <p class="mute" id="signin-msg">Recebe um email para entrar.</p>
+  </section>
+
+  <div id="trips"></div>
+
+  <section id="sync" class="box" hidden>
+    <p id="sync-msg" class="mute"></p>
+    <div class="bar" id="sync-bar" hidden><i></i></div>
+    <div class="row"><button id="b-sync" class="ghost">Atualizar agora</button></div>
+  </section>
+
+  <section id="push" class="box" hidden>
+    <p><b>Notificações</b></p>
+    <p class="mute" id="push-msg"></p>
+    <div class="row"><button id="b-push">Ativar notificações</button><button id="b-test" class="ghost" hidden>Enviar um teste</button></div>
+  </section>
+
+  <p class="mute row" id="acct" hidden><span id="who"></span><button id="b-out" class="ghost">Sair</button></p>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body></html>

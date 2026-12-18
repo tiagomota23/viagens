@@ -1,0 +1,2 @@
+// Public settings of the Viagens app (the publishable key is public; access is checked by Supabase).
+window.VIAGENS_CONFIG = {"url":"https://qmmpqnoqdhxvcgqwfkkb.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtbXBxbm9xZGh4dmNncXdma2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MDMzNjcsImV4cCI6MjExMzE3OTM2N30.1eIKP2ty6lr05XCrKlv3TvtURbHDhRLNvIOsgzmE6x8","vapid":"BNctq6AFCovjRwZak5opQRkE6UYCfwPvwaNBw06Nvraa57P-QRLhbPl3_TK02V0Ya1o6aQDIB6sdnagU712faiM"};
