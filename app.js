@@ -73,7 +73,7 @@ const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p
 async function pushState() {
   $('push').hidden = false;
   if (!('PushManager' in window) || !('serviceWorker' in navigator)) {
-    $('push-msg').textContent = standalone ? 'Este aparelho não suporta notificações.' : 'Para receber notificações no iPhone: no Safari, Partilhar → Adicionar ao ecrã principal, e abra a app a partir do ícone.';
+    $('push-msg').textContent = standalone ? 'Este aparelho não suporta notificações.' : 'Para receber notificações no iPhone, instale a app (botão abaixo) e abra-a a partir do ícone.';
     $('b-push').hidden = true; return;
   }
   const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
@@ -134,4 +134,68 @@ async function start(session) {
 sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION' || ev === 'SIGNED_OUT') start(s); });
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+}
+
+// ---------- Install on the Home Screen (Tiago 18/12: like the family tree app). iOS has no install button for sites, only
+// Share → «Adicionar ao ecrã principal», so: (1) Android/computer with beforeinstallprompt → one tap on «Instalar»;
+// (2) iPhone/iPad in Safari, or Chrome/Edge/Firefox on iOS → the steps with Safari's own icons and an arrow to the button;
+// (3) inside Gmail, WhatsApp, Instagram… → «Abrir no Safari»; (4) × hides the card for 14 days, the «Instalar app» button
+// stays. Notifications and keeping the trips offline both need the installed app on the iPhone. ?a2hs[=chrome|inapp] forces a mode.
+{
+  const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+  const KEY = 'viagens-a2hs-closed', ua = navigator.userAgent, force = Q.has('a2hs') ? (Q.get('a2hs') || 'safari') : '';
+  const ios = !!force || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ipad = !force && (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+  const inapp = force ? force === 'inapp' : /GSA\/|FBAN|FBAV|Instagram|Line\/|Snapchat|Twitter|LinkedInApp|MicroMessenger|WhatsApp/.test(ua);
+  const other = force ? force === 'chrome' : /CriOS|FxiOS|EdgiOS/.test(ua);
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!installed || force) {
+    let prompt = null;
+    const SHARE = '<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="Partilhar"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H6v11h12V10h-2"/></svg>';
+    const MORE = '<svg class="ico fill" viewBox="0 0 24 24" role="img" aria-label="Mais"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+    const PAGE = '<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="ícone da página"><path d="M4 7h6M4 12h16M4 17h11"/><rect class="f" x="13" y="4" width="7" height="5" rx="1.5"/></svg>';
+    const ADD = '<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="Adicionar"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+    const steps = () => {
+      if (inapp) return `<ol><li>Esta página abriu dentro de outra aplicação, que não deixa instalar.</li>
+        <li><button type="button" id="a2safari">Abrir no Safari</button></li><li>No Safari, toque outra vez em «Instalar app».</li></ol>`;
+      if (other) return `<ol><li>Toque em Partilhar ${SHARE} na barra do endereço (em cima, à direita).</li>
+        <li>Escolha «Adicionar ao ecrã principal» ${ADD} (deslize a lista para baixo se não a vir).</li>
+        <li>Toque em «Adicionar» e abra as Viagens a partir do ícone.</li></ol>`;
+      if (ipad) return `<ol><li>Toque em Partilhar ${SHARE}, em cima, ao lado do endereço (ou primeiro no ícone ${PAGE} dentro do endereço).</li>
+        <li>Escolha «Adicionar ao ecrã principal» ${ADD} (deslize a lista para baixo se não a vir).</li>
+        <li>Toque em «Adicionar» e abra as Viagens a partir do ícone.</li></ol>`;
+      return `<ol><li>Na barra do Safari, em baixo, toque no ícone ${PAGE} <b>à esquerda do endereço</b> (onde a seta aponta). Se vir ${MORE}, pode tocar aí.</li>
+        <li>No menu, toque em «Partilhar» ${SHARE}; depois deslize a lista para baixo e escolha «Adicionar ao ecrã principal» ${ADD}.</li>
+        <li>Toque em «Adicionar». Abra as Viagens a partir do novo ícone: só aí funcionam as notificações e as viagens sem rede.</li></ol>
+        <p class="a2n">Se a sua barra mostrar o botão Partilhar ${SHARE} diretamente, toque nele e siga do passo 2. Não vê nada disto? Abra este endereço no Safari (não dentro do WhatsApp ou do Gmail).</p>`;
+    };
+    const sheet = () => {
+      if (prompt) { const e = prompt; e.prompt(); e.userChoice.then(r => { if (r.outcome === 'accepted') { prompt = null; done(); } }).catch(() => {}); return; }
+      if (!ios) return;
+      $('a2sheet')?.remove();
+      const f = document.createElement('div'); f.id = 'a2sheet'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-label', 'Instalar as Viagens no ecrã principal');
+      f.innerHTML = `<div class="a2c"><div class="a2h"><img src="icons/icon-180.png?v=2" alt="" width="48" height="48"><div><b>Instalar as Viagens no ecrã principal</b><br><span class="mute">Três toques, uma vez só.</span></div>
+        <button type="button" class="a2x" aria-label="Fechar" title="Fechar">×</button></div>${steps()}</div>${!inapp && !other && !ipad ? '<div class="a2arrow" aria-hidden="true">↓</div>' : ''}`;
+      document.body.appendChild(f);
+      f.onclick = ev => { if (ev.target === f || ev.target.closest('.a2x')) f.remove(); };
+      const s = $('a2safari'); if (s) s.onclick = () => { location.href = 'x-safari-' + location.href; };
+    };
+    const done = () => { $('a2card')?.remove(); document.body.classList.remove('with-a2'); document.querySelectorAll('.a2btn').forEach(b => b.remove()); };
+    const card = () => {
+      let until = 0; try { until = +localStorage.getItem(KEY) || 0; } catch {}
+      if ($('a2card') || (Date.now() < until && !force)) return;
+      const el = document.createElement('div'); el.id = 'a2card'; el.setAttribute('role', 'note');
+      el.innerHTML = `<img src="icons/icon-180.png?v=2" alt="" width="40" height="40"><p><b>Instale as Viagens no telemóvel</b><br>Funciona sem rede e avisa antes de cada partida.</p>
+        <button type="button" class="a2ok">Instalar</button><button type="button" class="a2x" aria-label="Fechar o aviso" title="Fechar">×</button>`;
+      el.querySelector('.a2ok').onclick = sheet;
+      el.querySelector('.a2x').onclick = () => { try { localStorage.setItem(KEY, String(Date.now() + 14 * 864e5)); } catch {} el.remove(); document.body.classList.remove('with-a2'); };
+      document.body.appendChild(el); document.body.classList.add('with-a2');
+    };
+    const buttons = () => { for (const a of [$('signin'), $('push')].filter(Boolean)) if (!a.querySelector('.a2btn')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost a2btn'; b.textContent = '📲 Instalar app'; b.onclick = sheet; a.appendChild(b); } };
+    const show = () => { card(); buttons(); };
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; show(); });
+    addEventListener('appinstalled', () => { prompt = null; done(); });
+    if (ios) show();
+  }
 }
