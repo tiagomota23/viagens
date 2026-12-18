@@ -25,7 +25,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 function showTrips() {
   const t = index?.trips || [];
-  $('trips').innerHTML = t.length ? '<h2>As viagens</h2>' + t.map(x => `<a class="trip" href="${esc(x.slug)}.html" style="margin-top:12px"><b>${esc(x.heading || x.title)}</b><small>${esc(x.subtitle || '')}</small></a>`).join('') : '';
+  $('trips').innerHTML = t.length ? '<h2>As viagens</h2>' + t.map(x => `<a class="trip" href="${esc(x.slug)}.html"><b>${esc(x.heading || x.title)}</b><small>${esc(x.subtitle || '')}</small></a>`).join('') : '';
 }
 function syncInfo(msg, err) {
   $('sync').hidden = false;
@@ -190,7 +190,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
       f.onclick = ev => { if (ev.target === f || ev.target.closest('.a2x')) f.remove(); };
       const s = $('a2safari'); if (s) s.onclick = () => { location.href = 'x-safari-' + location.href; };
     };
-    const done = () => { $('a2card')?.remove(); document.body.classList.remove('with-a2'); document.querySelectorAll('.a2btn').forEach(b => b.remove()); };
+    const done = () => { $('a2first')?.remove(); $('a2card')?.remove(); document.body.classList.remove('with-a2'); document.querySelectorAll('.a2btn').forEach(b => b.remove()); };
     const card = () => {
       let until = 0; try { until = +localStorage.getItem(KEY) || 0; } catch {}
       if ($('a2card') || (Date.now() < until && !force)) return;
@@ -203,7 +203,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
     };
     const buttons = () => { for (const a of [$('signin'), $('push')].filter(Boolean)) if (!a.querySelector('.a2btn')) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost a2btn'; b.textContent = '📲 Instalar app'; b.onclick = sheet; a.appendChild(b); } };
-    const show = () => { card(); buttons(); };
+    // Standard 6 (Tiago 18/12): on iPhone/iPad the app on the Home Screen keeps its own session, so a sign-in in Safari
+    // would have to be repeated there. In Safari, installing is step 1 at the top; signing in here stays possible, folded.
+    const first = () => {
+      const si = $('signin'); if (!si || $('a2first')) return;
+      const el = document.createElement('section'); el.id = 'a2first'; el.className = 'box';
+      el.innerHTML = `<p><b>1. Instale a app</b></p><p class="mute">No iPhone a app instalada tem a sua própria sessão: instale primeiro e entre depois, já dentro da app, a partir do novo ícone.</p>
+        <div class="row"><button type="button">📲 Instalar app</button></div>`;
+      el.querySelector('button').onclick = sheet;
+      si.before(el);
+      const h = si.querySelector('p b'); if (h) h.textContent = '2. Entrar, já dentro da app';
+      const d = document.createElement('details'); d.id = 'si-here';
+      d.innerHTML = '<summary class="mute">Entrar aqui no Safari mesmo assim (terá de entrar outra vez na app)</summary>';
+      for (const n of [...si.children].slice(1)) d.appendChild(n);
+      if ($('signin-msg')?.textContent) d.open = true;   // e.g. a refused Google account coming back
+      si.appendChild(d);
+    };
+    const show = () => { if (ios && !inapp) first(); else { card(); buttons(); } };
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; show(); });
     addEventListener('appinstalled', () => { prompt = null; done(); });
     if (ios) show();

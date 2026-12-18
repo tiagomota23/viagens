@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-PT"><head><meta charset="utf-8">
+<!doctype html><html lang="pt-PT" class="hub"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Viagens</title>
 <meta name="description" content="Programas das viagens da família, disponíveis sem rede.">
@@ -11,45 +11,90 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#1b2e45,#e8eef0);--mute:light-dark(#5b6b74,#9fb0b6);--bg:light-dark(#f6f4ee,#141d1d);--card:light-dark(#fff,#1d2a2a);--line:light-dark(#dfe4e4,#2c3a3a);--acc:#16596b;--acc2:light-dark(#16596b,#7cc4cf);--warn:#b3541e}
-*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top) + 24px) 20px 20px}
-h1{margin:0;font:700 32px 'Barlow Condensed',sans-serif}header p{margin:4px 0 0;opacity:.88}
+/* VIAGENS DESIGN TOKENS: the one place for colours, fonts, shadows and layout sizes (see docs/DESIGN.md).
+   Inlined at build time into the trip pages and the selector (lib/build.mjs) and into the PWA shell (pwa/deploy.mjs).
+   Pages use only var(--token): no hard-coded colours, fonts or shadows anywhere else. */
+:root{
+/* layout */
+--ph:66px;--hh:78px;
+/* type: Barlow (text) + Barlow Condensed (road-sign lettering) */
+--font-page:Barlow,system-ui,sans-serif;--font-body:Barlow,sans-serif;--font-display:"Barlow Condensed",sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+--font-system:-apple-system,BlinkMacSystemFont,sans-serif;
+color-scheme:light dark;
+/* surface: trip pages (the hub surface, `.hub`, overrides these below) */
+--bg:light-dark(#f4f6f6,#0d1517);--card:light-dark(#ffffff,#162125);--ink:light-dark(#10202a,#e8eef0);--mute:light-dark(#5b6b73,#93a4ab);--line:light-dark(#d8e0e3,#2a3a40);
+--night:light-dark(#1b2e45,#0f1c2c);--accent-ink:light-dark(#16596b,#7cc4cf);
+/* brand */
+--fjord:#0f3f4d;--fjord2:#16596b;--fjord-deep:#0b3140;--snow:#eaf4f6;--navy:#1b2e45;
+--fjord-t1:#b9d7de;--fjord-t2:#d4ecf1;--fjord-t3:#cfe6eb;--fjord-t4:#dbeef2;--fjord-t5:#a9d0d8;--fjord-t6:#9cc3cc;--fjord-t7:#8fb5be;
+--sky:#6fc3d6;--mint:#9fd9a8;--sun:#f2c35b;
+/* status and signal */
+--ok:#1d9a50;--open:#2563eb;--warn:#d98a00;--warn-ink:light-dark(#8a5700,#f0b545);--warn-mark:#d08a00;--err:#b3541e;--focus:#f0b429;
+--st-paid-bg:#d6efdd;--st-paid-ink:#17602f;--st-booked-bg:#dbe8f7;--st-booked-ink:#1d4f86;--st-est-bg:light-dark(#eee,#333);
+--todo-icon:#6b7c85;
+/* night items (accommodation) */
+--night-ink:#e7eef7;--night-line:#3b5878;--night-line2:#8aa0b8;--night-icon:#3d6a9a;--night-mute:#a6b8cc;
+/* neutral */
+--white:#fff;--paper:#fff;--black:#000;
+--bar-track:light-dark(#e3e9ec,#2a3a3a);--table-line:light-dark(#e6e2d8,#2a3a3a);--row-hover:light-dark(#f3f1ea,#223030);--viewer-bg:light-dark(#e9ecec,#111a1c);
+/* maps and route legs */
+--map-water:light-dark(#cfe6ee,#0f2a35);--map-halo:light-dark(#fff,#0f2a35);--map-ground:light-dark(#f3f1ea,#1d2a2a);--map-land:light-dark(#eef1ea,#22332f);--map-coast:light-dark(#9fb5a6,#3e5a52);
+--map-attr:#333;--photo-bg:#cfe6ee;
+--leg-cable:var(--warn);--leg-car:var(--fjord2);--leg-ferry:var(--open);--leg-train:#7a4fb5;--leg-plane:#8a97a0;--leg-hike:var(--ok);
+/* budget categories */
+--cat-transporte:var(--fjord2);--cat-alojamento:var(--navy);--cat-atividades:var(--ok);--cat-comida:var(--warn);--cat-seguro:#7a4fb5;--cat-outros:#8a97a0;
+/* illustration in the pop-up photo placeholder */
+--scene-sky1:#9fd0de;--scene-sky2:#e5f2f4;--scene-far:#5f8f9c;--scene-near:#2f6170;--scene-water:#1d4b59;
+/* glass and scrims */
+--scrim:rgba(8,20,26,.55);--glass:rgba(255,255,255,.16);--glass-lo:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.3);--glass-strong:rgba(255,255,255,.92);
+/* shadows */
+--sh-card:0 1px 3px #0002;--sh-card-hover:0 3px 10px #0003;--sh-lift:0 6px 18px rgba(0,0,0,.18);--sh-btn:0 2px 8px rgba(0,0,0,.2);--sh-pop:0 18px 50px rgba(0,0,0,.35);--sh-page:0 1px 4px rgba(0,0,0,.25);
+--sh-install:0 6px 24px #0003;--sh-sheet:0 10px 40px #0005;--sh-icon:0 2px 8px #0004;--scrim-sheet:#0008;
+/* PWA: Google sign-in button (Google's brand colours) */
+--google-bg:#fff;--google-ink:#1f1f1f;--google-line:#dadce0;--google-red:#EA4335;--google-blue:#4285F4;--google-yellow:#FBBC05;--google-green:#34A853;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* hub surface: trip selector and PWA shell (class `hub` on <html>) */
+:root.hub{--bg:light-dark(#f6f4ee,#141d1d);--card:light-dark(#fff,#1d2a2a);--ink:light-dark(var(--navy),#e8eef0);--mute:light-dark(#5b6b74,#9fb0b6);--line:light-dark(#dfe4e4,#2c3a3a)}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:16px/1.45 var(--font-page);color:var(--ink);background:var(--bg)}
+header{background:var(--fjord2);color:var(--white);padding:calc(env(safe-area-inset-top) + 24px) 20px 20px}
+h1{margin:0;font:700 32px var(--font-display)}header p{margin:4px 0 0;opacity:.88}
 main{max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:12px}
-h2{margin:8px 0 0;font:600 20px 'Barlow Condensed',sans-serif}
-.trip{display:block;background:var(--card);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;box-shadow:0 1px 3px #0002;border-left:5px solid var(--acc)}
-.trip b{display:block;font:600 22px 'Barlow Condensed',sans-serif}.trip small{color:var(--mute)}
-.box{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #0002}
+h2{margin:8px 0 0;font:600 20px var(--font-display)}
+.trip{display:block;background:var(--card);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;box-shadow:var(--sh-card);border-left:5px solid var(--fjord2)}
+.trip b{display:block;font:600 22px var(--font-display)}.trip small{color:var(--mute)}
+.box{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:var(--sh-card)}
 .box p{margin:0 0 8px}.box p:last-child{margin:0}.mute{color:var(--mute);font-size:14px}
 form{display:flex;flex-wrap:wrap;gap:8px}input{flex:1 1 200px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
-button.ghost{background:transparent;color:var(--acc2);border:1px solid var(--line)}button:disabled{opacity:.5}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button{font:600 16px var(--font-body);min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--fjord2);color:var(--white);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent-ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#trips .trip{margin-top:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-.err{color:var(--warn)}[hidden]{display:none!important}
-#a2card{position:fixed;z-index:900;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));margin:0 auto;max-width:540px;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #0003;font-size:14px;line-height:1.35}
-#a2card img{flex:none;border-radius:9px}#a2card p{margin:0;flex:1}#a2card b{display:block;color:var(--acc2)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--fjord2);transition:width .2s}
+.err{color:var(--err)}[hidden]{display:none!important}
+#a2card{position:fixed;z-index:900;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));margin:0 auto;max-width:540px;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-install);font-size:14px;line-height:1.35}
+#a2card img{flex:none;border-radius:9px}#a2card p{margin:0;flex:1}#a2card b{display:block;color:var(--accent-ink)}
 .a2x{flex:none;align-self:flex-start;width:34px;min-height:34px;padding:0;border-radius:50%;background:none;color:var(--mute);font-size:22px;line-height:1}
-button.google{display:flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:500}button.google svg{width:20px;height:20px}
+button.google{display:flex;align-items:center;gap:10px;background:var(--google-bg);color:var(--google-ink);border:1px solid var(--google-line);font-weight:500}button.google svg{width:20px;height:20px}
 #by-email{margin-top:12px}#by-email summary{cursor:pointer;margin-bottom:8px}
 body.with-a2 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-#a2sheet{position:fixed;inset:0;z-index:950;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:0 max(10px,env(safe-area-inset-right)) calc(74px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#a2sheet .a2c{background:var(--card);border-radius:16px;max-width:540px;width:100%;padding:14px 16px 12px;box-shadow:0 10px 40px #0005;font-size:15px;line-height:1.45}
+#a2sheet{position:fixed;inset:0;z-index:950;background:var(--scrim-sheet);display:flex;align-items:flex-end;justify-content:center;padding:0 max(10px,env(safe-area-inset-right)) calc(74px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#a2sheet .a2c{background:var(--card);border-radius:16px;max-width:540px;width:100%;padding:14px 16px 12px;box-shadow:var(--sh-sheet);font-size:15px;line-height:1.45}
 #a2sheet .a2h{display:flex;gap:12px;align-items:center}#a2sheet .a2h>div{flex:1}#a2sheet .a2h img{border-radius:11px}
 #a2sheet ol{margin:12px 0 4px;padding-left:1.4em}#a2sheet li{margin:0 0 10px}.a2n{margin:4px 0 0;font-size:13px;color:var(--mute)}
-#a2sheet .ico{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:var(--acc2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#a2sheet .ico.fill,#a2sheet .ico .f{fill:var(--acc2);stroke:none}
-.a2arrow{position:absolute;left:34%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);color:#fff;font-size:40px;line-height:1;animation:a2jump 1.1s ease-in-out infinite}
+#a2sheet .ico{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:var(--accent-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#a2sheet .ico.fill,#a2sheet .ico .f{fill:var(--accent-ink);stroke:none}
+.a2arrow{position:absolute;left:34%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--white);font-size:40px;line-height:1;animation:a2jump 1.1s ease-in-out infinite}
 @keyframes a2jump{50%{transform:translate(-50%,8px)}}@media (prefers-reduced-motion:reduce){.a2arrow{animation:none}}
-body:has(#a2sheet) #a2card{display:none}.a2btn{margin-top:10px}
-header{display:flex;gap:14px;align-items:center}header img{width:56px;height:56px;border-radius:13px;box-shadow:0 2px 8px #0004}
+body:has(#a2sheet) #a2card{display:none}#a2first{border:2px solid var(--accent-ink)}#si-here summary{cursor:pointer;margin:4px 0 8px}.a2btn{margin-top:10px}
+header{display:flex;gap:14px;align-items:center}header img{width:56px;height:56px;border-radius:13px;box-shadow:var(--sh-icon)}
 </style></head><body>
 <header><img src="icons/icon-180.png?v=2" alt=""><div><h1>Viagens</h1><p id="tag">Os programas das viagens, mesmo sem rede.</p></div></header>
 <main>
   <section id="signin" class="box" hidden>
     <p><b>Entrar</b></p>
-    <button id="b-google" class="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
+    <button id="b-google" class="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--google-red)" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="var(--google-blue)" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="var(--google-yellow)" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="var(--google-green)" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
     <p class="mute" id="signin-msg"></p>
     <details id="by-email"><summary class="mute">Entrar com um link por email</summary>
     <form id="f-email"><input id="email" type="email" autocomplete="email" placeholder="email" required><button>Enviar email</button></form>
