@@ -101,11 +101,21 @@ $('b-test').onclick = async () => {
 // Sign-in by email without leaving the Home Screen app: opening the email's link would sign in Safari, not the app.
 // On Supabase's free plan the email carries only a link (its template can't be changed), so the app takes the link
 // pasted in (it verifies the link's token itself) or, where the email shows one, the code.
+// Google (Tiago 18/12: as in the family tree and the songbook). Only the allowed addresses get the trips (RLS), and
+// sign-ups are off, so only accounts made by setup can sign in at all.
+$('b-google').onclick = async () => {
+  $('signin-msg').textContent = 'A abrir o Google…'; $('signin-msg').className = 'mute';
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SCOPE, queryParams: { prompt: 'select_account' } } });
+  if (error) { $('signin-msg').textContent = 'Não consegui entrar: ' + error.message; $('signin-msg').className = 'err'; }
+};
+// a refused Google sign-in comes back with ?error=…&error_description=… (e.g. an account that isn't allowed)
+{ const q = new URLSearchParams(location.search + '&' + location.hash.slice(1)), d = q.get('error_description');
+  if (d) { $('signin-msg').textContent = /signup|not allowed/i.test(d) ? 'Esta conta Google não tem acesso às Viagens.' : 'Não consegui entrar: ' + d; $('signin-msg').className = 'err'; history.replaceState(null, '', location.pathname); } }
 let pending = '';
 $('f-email').onsubmit = async e => {
   e.preventDefault(); pending = $('email').value.trim().toLowerCase();
   const { error } = await sb.auth.signInWithOtp({ email: pending, options: { shouldCreateUser: false } });
-  $('signin-msg').textContent = error ? 'Não consegui enviar: ' + error.message : 'Email enviado para ' + pending + '. No Mail, toque sem largar no link «Sign in», escolha «Copiar link» e cole-o aqui. Não abra o link.';
+  $('signin-msg').textContent = error ? (/signups? not allowed/i.test(error.message) ? 'Este email não tem acesso às Viagens.' : 'Não consegui enviar: ' + error.message) : 'Email enviado para ' + pending + '. No Mail, toque sem largar no link «Sign in», escolha «Copiar link» e cole-o aqui. Não abra o link.';
   $('signin-msg').className = error ? 'err' : 'mute'; if (!error) { $('f-email').hidden = true; $('f-code').hidden = false; $('code').focus(); }
 };
 $('f-code').onsubmit = async e => {
