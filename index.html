@@ -87,7 +87,8 @@ body.with-a2 main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 #a2sheet .ico.fill,#a2sheet .ico .f{fill:var(--accent-ink);stroke:none}
 .a2arrow{position:absolute;left:34%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--white);font-size:40px;line-height:1;animation:a2jump 1.1s ease-in-out infinite}
 @keyframes a2jump{50%{transform:translate(-50%,8px)}}@media (prefers-reduced-motion:reduce){.a2arrow{animation:none}}
-body:has(#a2sheet) #a2card{display:none}#a2first{border:2px solid var(--accent-ink)}#si-here summary{cursor:pointer;margin:4px 0 8px}.a2btn{margin-top:10px}
+body:has(#a2sheet) #a2card{display:none}#signin .a2first ol{margin:8px 0 12px;padding-left:1.4em}#signin .a2first li{margin:0 0 8px}.a2t{margin:12px 0 4px}#signin .a2first .a2t:first-child{margin-top:0}body:has(#signin:not([hidden]) .a2first) #a2card{display:none}
+#signin .ico{width:1.35em;height:1.35em;vertical-align:-.3em;fill:none;stroke:var(--accent-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#signin .ico.fill,#signin .ico .f{fill:var(--accent-ink);stroke:none}.a2btn{margin-top:10px}
 header{display:flex;gap:14px;align-items:center}header img{width:56px;height:56px;border-radius:13px;box-shadow:var(--sh-icon)}
 </style></head><body>
 <header><img src="icons/icon-180.png?v=2" alt=""><div><h1>Viagens</h1><p id="tag">Os programas das viagens, mesmo sem rede.</p></div></header>

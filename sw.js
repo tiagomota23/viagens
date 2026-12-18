@@ -1,6 +1,6 @@
 // Viagens service worker: the app shell, the trip files the app saved (viagens-data) and the fonts / PDF viewer
 // (viagens-ext), so everything opens offline; plus Web Push. Built by the trip-planner builder; do not edit by hand.
-const V = '1ba3dcd640ad', SHELL = 'viagens-shell-' + V, DATA = 'viagens-data', EXT = 'viagens-ext';
+const V = 'b88c38fc0f71', SHELL = 'viagens-shell-' + V, DATA = 'viagens-data', EXT = 'viagens-ext';
 const FILES = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js'];
 const EXT_HOSTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net'];
